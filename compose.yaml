@@ -1,0 +1,6 @@
+services:
+  tests:
+    build: .
+    image: web-info-extractor:0.1.0
+    pull_policy: never
+    network_mode: none
