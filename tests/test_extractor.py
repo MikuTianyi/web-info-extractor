@@ -38,14 +38,19 @@ def test_no_links():
 
 
 def test_cli_uses_redirect_target(monkeypatch, capsys):
-    response = Mock(url=URL + "v2/", content=b'<title>Docs</title><a href="api">API</a>')
+    response = Mock(
+        url=URL + "v2/", content=b'<title>Docs</title><a href="api">API</a>'
+    )
     get = Mock(return_value=response)
     monkeypatch.setattr(requests, "get", get)
     monkeypatch.setattr(sys, "argv", ["web-info-extractor", URL])
     main()
     get.assert_called_once_with(URL, timeout=10)
     response.raise_for_status.assert_called_once_with()
-    assert capsys.readouterr().out == "Title: Docs\nLinks: 1\n- https://example.com/v2/api\n"
+    assert (
+        capsys.readouterr().out
+        == "Title: Docs\nLinks: 1\n- https://example.com/v2/api\n"
+    )
 
 
 def test_http_error(monkeypatch):
