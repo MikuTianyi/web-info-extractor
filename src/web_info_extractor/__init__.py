@@ -25,16 +25,21 @@ def parse_html(html: bytes | str, base_url: str) -> PageInfo:
     links = {}
     for anchor in soup.find_all("a", href=True):
         href = anchor["href"].strip()
-        if not href:
+        if not href or any(char.isspace() for char in href):
             continue
         try:
+            raw = urlsplit(href)
+            # urljoin can turn a bare scheme or "//" into the current page.
+            if (raw.scheme or href.startswith("//")) and not raw.hostname:
+                continue
             url = urljoin(base_url, href)
             parts = urlsplit(url)
-            if parts.scheme in ("http", "https") and parts.hostname:
-                links[url] = None
+            # Reading port validates both its syntax and its numeric range.
+            _ = parts.port
         except ValueError:
-            # A malformed host should not discard the other links on the page.
             continue
+        if parts.scheme in ("http", "https") and parts.hostname:
+            links[url] = None
     return PageInfo(title, list(links))
 
 

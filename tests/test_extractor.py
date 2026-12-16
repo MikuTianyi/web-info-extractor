@@ -68,3 +68,30 @@ def test_timeout(monkeypatch, capsys):
         main()
     assert error.value.code == 1
     assert "Request failed: timeout" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "href",
+    [
+        "ftp://example.org/file",
+        "https://bad host/x",
+        "https://example.org:99999/",
+        "https://example.org:abc/path",
+        "https://",
+        "http:///path",
+        "//",
+        "//bad host/docs",
+        "https://bad\thost/path",
+    ],
+)
+def test_invalid_link_does_not_replace_or_hide_valid_links(href):
+    html = f'<a href="/first">A</a><a href="{href}">bad</a><a href="/last">B</a>'
+    assert parse_html(html, URL).links == [URL + "first", URL + "last"]
+
+
+def test_valid_ports_and_ipv6():
+    html = '<a href="//[::1]:8080/docs">local</a><a href="https://host:443/">site</a>'
+    assert parse_html(html, URL).links == [
+        "https://[::1]:8080/docs",
+        "https://host:443/",
+    ]
